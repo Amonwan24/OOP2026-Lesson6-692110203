@@ -1,0 +1,83 @@
+name: Task Checklist
+on: [push, workflow_dispatch, repository_dispatch]
+permissions:
+  checks: write
+  actions: read
+  contents: read
+jobs:
+  run-autograding-tests:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-classroom[bot]'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: chmod +x scripts/*.sh
+
+      - name: Task 1 extends and super
+        id: extends
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Task 1 extends and super
+          command: ./scripts/run-test.sh ExtendsTest src/com/campus/hr/model
+          timeout: 2
+          max-score: 1
+
+      - name: Task 2 override pay
+        id: override
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Task 2 override pay
+          command: ./scripts/run-test.sh OverrideTest src/com/campus/hr/model
+          timeout: 2
+          max-score: 1
+
+      - name: Task 3 toString
+        id: tostring
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Task 3 toString
+          command: ./scripts/run-test.sh ToStringTest src/com/campus/hr/model
+          timeout: 2
+          max-score: 1
+
+      - name: Task 4 Payroll
+        id: payroll
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Task 4 Payroll
+          command: ./scripts/run-test.sh PayrollTest src/com/campus/hr/model
+          timeout: 2
+          max-score: 1
+
+      - name: Task 5 Intern + protected
+        id: intern
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Task 5 Intern + protected
+          command: ./scripts/run-test.sh InternTest src/com/campus/hr/model src/com/campus/hr/intern
+          timeout: 2
+          max-score: 1
+
+      - name: Task 6 Main
+        id: main
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Task 6 Main
+          command: ./scripts/check-main.sh
+          timeout: 2
+          max-score: 1
+
+      - name: Checklist Reporter
+        uses: classroom-resources/autograding-grading-reporter@v1
+        env:
+          EXTENDS_RESULTS: "${{steps.extends.outputs.result}}"
+          OVERRIDE_RESULTS: "${{steps.override.outputs.result}}"
+          TOSTRING_RESULTS: "${{steps.tostring.outputs.result}}"
+          PAYROLL_RESULTS: "${{steps.payroll.outputs.result}}"
+          INTERN_RESULTS: "${{steps.intern.outputs.result}}"
+          MAIN_RESULTS: "${{steps.main.outputs.result}}"
+        with:
+          runners: extends,override,tostring,payroll,intern,main
